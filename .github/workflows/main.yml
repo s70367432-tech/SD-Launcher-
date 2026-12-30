@@ -1,17 +1,26 @@
+
 name: SD Launcher Windows Build
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build SDLauncher.exe
     runs-on: windows-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -19,8 +28,9 @@ jobs:
       - name: Build SD Launcher
         run: cargo build --release -p sd_launcher_gui --bin SDLauncher
 
-      - name: Upload EXE
+      - name: Upload Windows EXE
         uses: actions/upload-artifact@v4
         with:
           name: SDLauncher-Windows
           path: target/release/SDLauncher.exe
+          if-no-files-found: error
